@@ -25,32 +25,36 @@ button{cursor:pointer}
 .btn{min-height:48px;border:0;border-radius:12px;padding:0 18px;font-weight:600;background:var(--card)}
 .btn.pri{background:var(--red);color:#fff}
 .btn.ghost{background:none;border:1.5px solid var(--line)}
+.btn.sm{min-height:40px;padding:0 14px;font-size:15px}
+.up{color:var(--good)}.down{color:var(--bad)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{background:var(--red);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 20px}
+.top{background:var(--red);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 18px}
 .top h1{font-size:clamp(28px,7vw,40px);font-weight:800;letter-spacing:-.01em}
-.top .row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.top .row span{font-size:13px;opacity:.85}
+.top .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top .gear{background:rgb(0 0 0/.18);color:#fff;border:0;border-radius:12px;min-height:40px;padding:0 14px;font-weight:600}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
 .stat{background:rgb(0 0 0/.16);border-radius:14px;padding:10px 12px}
 .stat b{display:block;font-size:clamp(19px,5vw,28px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat span{font-size:13px;opacity:.9}
-.stat em{font-size:13px;display:block;margin-top:2px}
+.stat em{font-size:13px;display:block;margin-top:2px;font-style:normal}
+.asof{font-size:13px;opacity:.85;margin-top:10px}
 @media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <header class="top">
   <div class="wrap">
-    <div class="row"><h1>Pokémon inventory</h1><span id="store">Stored on this device</span></div>
+    <div class="row"><h1>Pokémon inventory</h1><button class="gear" id="openSet">Settings</button></div>
     <div class="stats">
       <div class="stat"><b id="sUnits">0</b><span>Units on hand</span></div>
       <div class="stat"><b id="sProducts">0</b><span>Products</span></div>
       <div class="stat"><b id="sPaid">$0</b><span>Paid</span></div>
       <div class="stat"><b id="sValue">$0</b><span>Market value</span><em id="sGain"></em></div>
     </div>
+    <div class="asof" id="asof">Stored on this device</div>
   </div>
 </header>
 
@@ -69,7 +73,7 @@ button{cursor:pointer}
 .shoot.remove{background:var(--bad);color:#fff}
 .alt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .alt input{flex:1 1 180px;min-height:48px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:0 14px;font-size:17px;letter-spacing:.04em}
-.pick{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+.pick{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center}
 .pick input{position:absolute;inset:0;opacity:0}
 .result{margin-top:14px;border-radius:16px;padding:14px 16px;background:var(--card);display:none;gap:12px;align-items:center;border-left:6px solid var(--good)}
 .result.on{display:flex;flex-wrap:wrap}
@@ -104,14 +108,16 @@ button{cursor:pointer}
 .tools input,.tools select{min-height:44px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:0 12px;font-size:16px;width:100%}
 @media(max-width:560px){.tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/-1}}
 ul#items{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.it .main{border:0;background:none;text-align:left;padding:4px 0;min-height:44px}
+.it{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.th{width:56px;height:56px;border-radius:10px;background:var(--card);object-fit:contain;display:block}
+.it .main{border:0;background:none;text-align:left;padding:2px 0;min-height:44px}
 .it .nm{font-weight:600;font-size:17px;line-height:1.25;display:block}
 .it .meta,.it .val{font-size:13px;color:var(--sub);display:block;margin-top:2px;font-variant-numeric:tabular-nums}
 .qty{display:flex;align-items:center;gap:4px}
 .qty button{width:44px;height:44px;border-radius:12px;border:0;background:var(--card);font-size:22px;font-weight:600;line-height:1}
-.qty b{min-width:38px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
+.qty b{min-width:34px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
 .qty b.zero{color:var(--bad)}
+@media(max-width:400px){.qty button{width:40px}.qty b{min-width:28px}}
 .tag{display:inline-block;font-size:12px;background:var(--yel);color:#1b1918;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:600}
 .empty{padding:36px 8px;text-align:center;color:var(--sub)}
 .empty b{display:block;color:var(--ink);font-size:19px;margin-bottom:4px}
@@ -125,12 +131,13 @@ ul#items{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
   <h2>Your stock</h2>
   <div class="tools">
     <input id="q" type="search" placeholder="Search name, set, UPC" aria-label="Search">
-    <select id="fKind" aria-label="Filter by type"><option value="">All types</option></select>
+    <select id="fKind" aria-label="Filter by type"><option value="">All types</option><option value="__unlinked">No price link</option></select>
     <select id="sort" aria-label="Sort">
       <option value="recent">Recently changed</option>
       <option value="name">Name A–Z</option>
       <option value="qty">Most units</option>
       <option value="value">Highest value</option>
+      <option value="move">Biggest price moves</option>
       <option value="set">Set</option>
     </select>
   </div>
@@ -143,7 +150,7 @@ ul#items{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
     <button class="btn" id="imp">Import CSV</button>
   </div>
   <p class="backup" id="backup"></p>
-  <p class="note">Your inventory is kept only on this phone. Nothing is uploaded. Export a CSV now and then (to Files, iCloud Drive or email) so you have a backup.</p>
+  <p class="note">Your inventory is kept on this phone (and, if you turn on sharing, in your own Cloudflare database). Barcode lookups (UPCitemdb) go through your own relay; market prices are TCGplayer's, collected daily by <a href="https://tcgcsv.com" target="_blank" rel="noopener" style="color:inherit">TCGCSV</a> into a price file on your own site. Export a CSV now and then as a backup.</p>
 </section>
 
 <style>
@@ -177,27 +184,65 @@ ul#items{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 </div>
 
 <style>
-dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.35)}
+dialog{border:0;border-radius:20px;padding:0;width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 32px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.35)}
 dialog::backdrop{background:rgb(0 0 0/.5)}
 dialog form{padding:18px;display:grid;gap:12px}
 dialog h3{font-size:22px}
 .fld{display:grid;gap:4px}
 .fld span{font-size:13px;color:var(--sub)}
 .fld input,.fld select,.fld textarea{min-height:46px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 12px;font-size:16px;width:100%}
-.fld textarea{min-height:80px;resize:vertical}
+.fld textarea{min-height:70px;resize:vertical}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
 .acts div{display:flex;gap:8px}
 .btn.danger{background:none;color:var(--bad);border:1.5px solid currentColor}
+.pv{display:flex;gap:12px;align-items:center}
+.pv img,.pv .ph{width:96px;height:96px;border-radius:14px;background:var(--card);object-fit:contain;flex:none}
+.pv .side{display:grid;gap:6px;flex:1}
+.pv .side .btn{justify-self:start}
+.lk{font-size:14px;color:var(--sub);min-height:20px}
+.tcg{background:var(--card);border-radius:16px;padding:12px;display:grid;gap:10px}
+.tcg .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.tcg .hd b{font-size:16px}
+.tcg .hd span{font-size:13px;color:var(--sub)}
+.tcg input[type=search]{min-height:44px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:0 12px;font-size:16px;width:100%}
+.res{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:300px;overflow:auto}
+.res button,.linked{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:var(--bg);border-radius:12px;padding:6px 10px 6px 6px}
+.res img,.linked img{width:48px;height:48px;object-fit:contain;border-radius:8px;background:var(--card)}
+.res .t,.linked .t{font-size:15px;font-weight:600;line-height:1.25}
+.res .s,.linked .s{display:block;font-size:12px;color:var(--sub);font-weight:400}
+.res .p,.linked .p{font-weight:700;font-variant-numeric:tabular-nums}
+.linked{border:2px solid var(--good)}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px}
+.chk input{width:22px;height:22px}
+.muted{font-size:13px;color:var(--sub)}
+.tcg .btn:not(.pri):not(.ghost){background:var(--bg)}
 </style>
 <dialog id="dlg">
   <form id="frm" method="dialog">
     <h3 id="dlgT">New item</h3>
+    <div class="pv">
+      <img id="pvImg" alt="" hidden><div class="ph" id="pvPh"></div>
+      <div class="side">
+        <div class="lk" id="lk"></div>
+        <span class="btn sm ghost pick">Use my own photo<input type="file" id="ownPhoto" accept="image/*" aria-label="Take a photo of this item"></span>
+        <button type="button" class="btn sm ghost" id="clearPhoto" hidden>Remove my photo</button>
+      </div>
+    </div>
+    <div class="tcg">
+      <div class="hd"><b>TCGplayer price match</b><span id="catInfo"></span></div>
+      <div id="linkedBox" hidden></div>
+      <div id="finder">
+        <input type="search" id="tcgQ" placeholder="Search sealed products, e.g. Surging Sparks booster box" aria-label="Search TCGplayer sealed products">
+        <ul class="res" id="tcgRes"></ul>
+      </div>
+      <label class="chk"><input type="checkbox" id="fAuto" checked> Update value daily from TCGplayer market price</label>
+    </div>
     <label class="fld"><span>UPC</span><input id="fUpc" inputmode="numeric" autocomplete="off"></label>
     <label class="fld"><span>Name</span><input id="fName" required placeholder="e.g. Elite Trainer Box"></label>
     <div class="g2">
-      <label class="fld"><span>Set / series</span><input id="fSet" placeholder="e.g. Scarlet &amp; Violet"></label>
+      <label class="fld"><span>Set / series</span><input id="fSet" placeholder="e.g. Prismatic Evolutions"></label>
       <label class="fld"><span>Type</span><select id="fType"></select></label>
     </div>
     <div class="g3">
@@ -213,11 +258,32 @@ dialog h3{font-size:22px}
   </form>
 </dialog>
 
+<dialog id="setDlg">
+  <form id="setFrm" method="dialog">
+    <h3>Settings</h3>
+    <label class="fld"><span>Barcode lookup relay (your Cloudflare Worker address)</span><input id="sWorker" type="url" inputmode="url" autocomplete="off" placeholder="https://poke-stock.yourname.workers.dev"></label>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn sm" id="sTest">Test connection</button><span class="muted" id="sTestMsg"></span></div>
+    <div class="tcg">
+      <div class="hd"><b>Shared inventory</b><span id="syncBadge"></span></div>
+      <div class="muted" id="syncInfo"></div>
+      <label class="fld"><span>Household code</span><input id="sCode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="The HOUSEHOLD_CODE you set in Cloudflare"></label>
+      <div id="joinChoice" hidden></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm pri" id="sJoin">Connect this phone</button><button type="button" class="btn sm" id="sSyncNow" hidden>Sync now</button><button type="button" class="btn sm ghost" id="sLeave" hidden>Stop sharing on this phone</button></div>
+    </div>
+    <div class="tcg">
+      <div class="hd"><b>Market prices</b></div>
+      <div class="muted" id="sCat">Checking…</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="sRefresh">Refresh values now</button><button type="button" class="btn sm" id="sMatchAll">Find matches for unlinked items</button></div>
+    </div>
+    <div class="acts"><span></span><div><button type="button" class="btn" id="sClose">Cancel</button><button type="submit" class="btn pri">Save</button></div></div>
+  </form>
+</dialog>
+
 <dialog id="impDlg">
   <form id="impFrm" method="dialog">
     <h3>Import CSV</h3>
-    <p class="note" style="margin:0">Choose a CSV file (such as a backup from this app or the Claude version), or paste the text. Columns: upc, name, set, type, qty, cost, value, notes. Rows whose UPC already exists are updated.</p>
-    <span class="btn ghost pick" style="justify-content:center">Choose CSV file<input type="file" id="impFile" accept=".csv,text/csv,text/plain"></span>
+    <p class="note" style="margin:0">Choose a CSV file (a backup from this app or the Claude version), or paste the text. Columns: upc, name, set, type, qty, cost, value, notes, tcgplayer_id, image_url. Rows whose UPC already exists are updated.</p>
+    <span class="btn ghost pick">Choose CSV file<input type="file" id="impFile" accept=".csv,text/csv,text/plain"></span>
     <label class="fld"><span>CSV text</span><textarea id="impTxt" style="min-height:160px"></textarea></label>
     <div class="acts"><span></span><div><button type="button" class="btn" id="impCancel">Cancel</button><button type="submit" class="btn pri">Import</button></div></div>
   </form>
@@ -232,9 +298,15 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:Math.abs(n)>=1000?0:2}).format(n||0);
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 const has=v=>v!==''&&v!=null;
+const safeUrl=u=>typeof u==='string'&&(/^https:\/\/[^\s"'<>]+$/.test(u)||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u))?u:'';
+const tcgImg=(id,big)=>`https://tcgplayer-cdn.tcgplayer.com/product/${+id}_${big?'in_1000x1000':'200w'}.jpg`;
+const localDay=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nice=ds=>{if(!ds)return'';const [y,m,d]=ds.slice(0,10).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 const TYPES=['Booster pack','Booster bundle','Booster box','Elite Trainer Box','Collection box','Tin','Blister pack','Build & Battle','Theme / battle deck','Single card','Graded card','Binder / accessory','Video game','Plush','Figure / toy','Other'];
+const TYPE_RULES=[[/elite trainer box|\betb\b/i,'Elite Trainer Box'],[/booster box|booster display|display box/i,'Booster box'],[/booster bundle/i,'Booster bundle'],[/build (&|and) battle/i,'Build & Battle'],[/\btin\b/i,'Tin'],[/blister/i,'Blister pack'],[/booster pack|sleeved booster|\bpack\b/i,'Booster pack'],[/\bdeck\b/i,'Theme / battle deck'],[/binder|sleeves|portfolio|playmat|deck box|card case|pin\b/i,'Binder / accessory'],[/collection|premium|box|chest|bundle/i,'Collection box']];
+const guessType=n=>{for(const [r,t] of TYPE_RULES)if(r.test(n))return t;return 'Other'};
 $('#fType').innerHTML=TYPES.map(t=>`<option>${esc(t)}</option>`).join('');
-$('#fKind').innerHTML+=TYPES.map(t=>`<option>${esc(t)}</option>`).join('');
+$('#fKind').insertAdjacentHTML('beforeend',TYPES.map(t=>`<option>${esc(t)}</option>`).join(''));
 
 /* ---------- on-device storage (IndexedDB) ---------- */
 const store={db:null,
@@ -247,23 +319,250 @@ const store={db:null,
   set(k,v){return this.run('meta','readwrite',s=>s.put(v,k))}
 };
 let items=new Map(),loaded=false,mode='add',last=null,editing=null,reopenScanner=false,lastBackup=null;
-function save(it){items.set(it.id,it);render();store.put(it).catch(saveFail)}
-function remove(id){items.delete(id);render();store.del(id).catch(saveFail)}
+let settings={worker:'',code:'',sync:false},lookups={},lastApplied=null,outbox=[],syncRev=null;
+function save(it,opt){const prev=items.get(it.id);items.set(it.id,it);render();store.put(it).catch(saveFail);if(!(opt&&opt.local))track(prev,it)}
+function remove(id){items.delete(id);render();store.del(id).catch(saveFail);if(joined())queue({t:'del',id,updated:Date.now()})}
 function saveFail(e){show('warn','Couldn’t save on this device',(e&&e.message)||'Storage may be full or blocked (Private Browsing doesn’t keep data).')}
 (async()=>{
   try{
     await store.open();
-    const rows=await store.all()||[];
-    for(const r of rows)items.set(r.id,r);
+    for(const r of (await store.all()||[]))items.set(r.id,r);
     lastBackup=await store.get('lastBackup')||null;
+    settings={...settings,...(await store.get('settings')||{})};
+    lookups=await store.get('lookups')||{};
+    lastApplied=await store.get('lastApplied')||null;
+    outbox=await store.get('outbox')||[];
+    syncRev=await store.get('syncRev');if(syncRev===undefined)syncRev=null;
     if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
   }catch(e){
-    $('#store').textContent='Not saving';
+    $('#asof').textContent='Not saving on this device';
     show('warn','This browser won’t store data','Turn off Private Browsing, or add this app to your Home Screen.');
   }
   loaded=true;render();showBackup();
   if(items.size&&(!lastBackup||Date.now()-lastBackup>14*864e5))show('warn','Time for a backup',lastBackup?'Your last export was over two weeks ago.':'You haven’t exported a backup yet. Tap “Back up / export CSV”.');
+  await loadCatalog();
+  if(catalog&&catalog.updated!==lastApplied)applyPrices(false);
+  render();
+  if(joined())syncNow();
 })();
+
+/* ---------- TCGplayer price catalog (data/sealed.json on your own site) ---------- */
+let catalog=null,catErr='',byId=new Map(),catLoading=null;
+const STOP=new Set(['pokemon','pok','mon','tcg','the','a','an','of','and','trading','card','cards','game','with','for','new','sealed','factory','english','edition','sv','swsh','sm','xy','s','v','x']);
+const toks=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,' and ').split(/[^a-z0-9]+/).filter(t=>t&&!STOP.has(t));
+function loadCatalog(force){
+  if(catLoading&&!force)return catLoading;
+  catLoading=(async()=>{
+    try{
+      const r=await fetch('data/sealed.json'+(force?'?t='+Date.now():''),{cache:force?'no-store':'no-cache'});
+      if(!r.ok)throw new Error(r.status===404?'missing':'http '+r.status);
+      const d=await r.json();
+      if(!d||!Array.isArray(d.p))throw new Error('bad file');
+      byId=new Map();
+      for(const p of d.p){const g=d.groups[p[2]]||['',''];p.set=g[0];p.tk=toks(p[1]);p.gk=toks(g[0]);byId.set(p[0],p)}
+      catalog=d;catErr='';
+    }catch(e){catErr=e.message==='missing'?'missing':'offline';}
+    updateAsOf();
+    return catalog;
+  })();
+  return catLoading;
+}
+function searchCatalog(q,limit){
+  if(!catalog)return [];
+  const qt=[...new Set(toks(q))];if(!qt.length)return [];
+  const wantCase=qt.includes('case'),ql=q.toLowerCase();
+  const out=[];
+  for(const p of catalog.p){
+    let s=0,hit=0;
+    for(const t of qt){
+      if(p.tk.includes(t)){s+=3;hit++}
+      else if(p.gk.includes(t)){s+=2;hit++}
+      else if(t.length>=4&&(p.tk.some(x=>x.startsWith(t))||p.gk.some(x=>x.startsWith(t)))){s+=1;hit++}
+    }
+    if(!hit)continue;
+    const n=p[1].toLowerCase();
+    for(const ph of ['elite trainer box','booster box','booster bundle','build & battle','premium collection','ultra premium','booster pack','tin','blister'])if(ql.includes(ph)&&n.includes(ph))s+=4;
+    if(!wantCase&&/\bcase\b/.test(n))s-=4;
+    if(/pokemon center|pokémon center/.test(n)&&!/center/.test(ql))s-=1;
+    s+=hit/qt.length*2;
+    out.push([s,p]);
+  }
+  out.sort((a,b)=>b[0]-a[0]||a[1][2]-b[1][2]);
+  return out.slice(0,limit||10).map(x=>x[1]);
+}
+function updateAsOf(){
+  const el=$('#asof');
+  if(catalog){const n=[...items.values()].filter(i=>i.tcgId).length;el.textContent=`${joined()?'Saved on this phone':'Stored on this device'} · Market values: TCGplayer, ${nice(catalog.updated)}${n?` · ${n} item${n===1?'':'s'} linked`:''}${syncLine()}`}
+  else el.textContent=(joined()?'Saved on this phone':'Stored on this device')+(catErr==='missing'?' · Price file not built yet':catErr?' · Prices unavailable offline':'')+syncLine();
+}
+function priceOf(p){return p?(p[3]!=null?p[3]:p[4]!=null?p[4]:null):null}
+function addHist(it,price,day){
+  const h=Array.isArray(it.hist)?it.hist.slice():[];
+  if(h.length&&h[h.length-1][0]===day)h[h.length-1]=[day,price];else h.push([day,price]);
+  return h.slice(-180);
+}
+function applyPrices(verbose,quiet){
+  if(!catalog)return 0;
+  const day=String(catalog.updated).slice(0,10);let n=0,delta=0;
+  for(const it of [...items.values()]){
+    if(!it.tcgId||it.auto===false)continue;
+    const price=priceOf(byId.get(it.tcgId));if(price==null)continue;
+    if(price!==it.value||it.valueDate!==day){
+      if(has(it.value))delta+=(price-num(it.value))*(+it.qty||0);
+      save({...it,value:price,valueDate:day,hist:addHist(it,price,day)},{local:true});n++;
+    }
+  }
+  lastApplied=catalog.updated;store.set('lastApplied',lastApplied).catch(()=>{});
+  if(!quiet&&(verbose||n))show('ok',n?`Updated ${n} value${n===1?'':'s'}`:'Values are current',`TCGplayer market prices from ${nice(catalog.updated)}${n&&delta?` · ${delta>=0?'▲':'▼'} ${money(Math.abs(delta))} overall`:''}`);
+  return n;
+}
+function change30(it){
+  const h=it.hist;if(!Array.isArray(h)||h.length<2||!has(it.value))return null;
+  const cut=localDay(new Date(Date.now()-30*864e5));
+  let base=h[0];for(const e of h){if(e[0]<=cut)base=e;else break}
+  const d=num(it.value)-base[1];return Math.abs(d)<0.005?null:{d,since:base[0]};
+}
+
+/* ---------- shared inventory sync (through your Worker) ---------- */
+const joined=()=>!!(settings.sync&&settings.worker&&settings.code&&syncRev!=null);
+const strip=it=>{const o={...it};delete o.qty;delete o.id;return o};
+const sameButQty=(a,b)=>{const x={...a},y={...b};delete x.qty;delete y.qty;delete x.updated;delete y.updated;return JSON.stringify(x)===JSON.stringify(y)};
+const putOp=it=>({t:'put',id:it.id,updated:it.updated||Date.now(),qty:Math.max(0,+it.qty||0),data:JSON.stringify(strip(it))});
+let syncing=false,syncAgain=false,syncTimer=null,syncState={ok:null,at:0,msg:''},pendingJoin=null;
+const SYNC_MSG={bad_code:'The household code doesn’t match the one in Cloudflare.',sync_not_set_up:'The Worker isn’t set up for sharing yet (database binding or HOUSEHOLD_CODE missing).',forbidden:'The relay refused this app (check ALLOWED_ORIGIN).',offline:'Offline right now. Changes will sync when you’re back online.'};
+function track(prev,it){
+  if(!joined())return;
+  if(prev&&sameButQty(prev,it)){const d=(+it.qty||0)-(+prev.qty||0);if(d)queue({t:'qty',id:it.id,d})}
+  else queue(putOp(it));
+}
+function queue(op){
+  const lo=outbox[outbox.length-1];
+  if(op.t==='qty'&&lo&&lo.t==='qty'&&lo.id===op.id&&!syncing){lo.d+=op.d;if(!lo.d)outbox.pop()}
+  else outbox.push(op);
+  store.set('outbox',outbox).catch(()=>{});scheduleSync(800);updateAsOf();
+}
+function scheduleSync(ms){if(!joined())return;clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,ms)}
+const relayBase=()=>(settings.worker||'').trim().replace(/\/+$/,'');
+async function api(path,body,code){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),15000);
+  try{
+    const r=await fetch(relayBase()+path,{method:body?'POST':'GET',headers:{'X-Household-Code':code||settings.code,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:ac.signal,cache:'no-store'});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||d.error){const e=new Error(d.error||'http '+r.status);e.code=d.error||'http_'+r.status;throw e}
+    return d;
+  }catch(e){if(!e.code)e.code='offline';throw e}finally{clearTimeout(t)}
+}
+async function pullAll(since,code){let rows=[],rev=since,more=true;while(more){const d=await api('/sync/pull?since='+rev,null,code);rows=rows.concat(d.items||[]);rev=d.rev;more=!!d.more}return {rows,rev}}
+async function pushOps(ops){for(let i=0;i<ops.length;i+=15)await api('/sync/push',{ops:ops.slice(i,i+15)})}
+function applyRemote(rows){
+  const pending=new Set(outbox.map(o=>o.id));let n=0;
+  for(const r of rows){
+    if(pending.has(r.id))continue;
+    if(r.deleted){if(items.has(r.id)){items.delete(r.id);store.del(r.id).catch(()=>{});n++}continue}
+    let data={};try{data=JSON.parse(r.data)||{}}catch(e){}
+    const it={...data,id:r.id,qty:Math.max(0,+r.qty||0)},cur=items.get(r.id);
+    if(cur&&JSON.stringify(cur)===JSON.stringify(it))continue;
+    items.set(r.id,it);store.put(it).catch(()=>{});n++;
+  }
+  if(n){if(catalog)applyPrices(false,true);render()}
+  return n;
+}
+async function syncNow(){
+  if(!joined())return;
+  if(syncing){syncAgain=true;return}
+  syncing=true;clearTimeout(syncTimer);
+  try{
+    while(outbox.length){const chunk=outbox.slice(0,15);await api('/sync/push',{ops:chunk});outbox=outbox.slice(chunk.length);store.set('outbox',outbox).catch(()=>{})}
+    const {rows,rev}=await pullAll(syncRev);
+    applyRemote(rows);syncRev=rev;store.set('syncRev',syncRev).catch(()=>{});
+    syncState={ok:true,at:Date.now(),msg:''};
+  }catch(e){syncState={ok:false,at:syncState.at,msg:SYNC_MSG[e.code]||'Sync problem ('+e.code+').'}}
+  finally{syncing=false;updateAsOf();renderSyncUI();if(syncAgain){syncAgain=false;scheduleSync(400)}}
+}
+setInterval(()=>{if(!document.hidden)syncNow()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+window.addEventListener('online',()=>syncNow());
+const clock=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+function syncLine(){
+  if(!joined())return '';
+  if(syncState.ok===false)return ' · Sharing: '+(syncState.msg.startsWith('Offline')?'offline':'needs attention');
+  return ' · Shared'+(outbox.length?` (${outbox.length} to send)`:syncState.at?`, synced ${clock(syncState.at)}`:'');
+}
+function renderSyncUI(){
+  const on=joined();
+  $('#sJoin').hidden=on;$('#sLeave').hidden=!on;$('#sSyncNow').hidden=!on;$('#sCode').readOnly=on;
+  $('#syncBadge').textContent=on?(syncState.ok===false?'Problem':'On'):'Off';
+  if(pendingJoin)return;
+  $('#syncInfo').textContent=on?(syncState.ok===false?syncState.msg:`This phone shares a live inventory${syncState.at?`, last synced ${clock(syncState.at)}`:''}. Changes on any connected phone show up here within seconds.`)
+    :'Share one live inventory between phones. Set up the database and HOUSEHOLD_CODE in Cloudflare (README, Part D), then enter the same code on each phone.';
+}
+async function joinSharing(){
+  const code=$('#sCode').value.trim(),base=$('#sWorker').value.trim().replace(/\/+$/,''),info=$('#syncInfo');
+  if(!/^(https:\/\/|http:\/\/localhost[:/])/.test(base+'/')){info.textContent='Enter your Worker address above first.';return}
+  if(code.length<6){info.textContent='Use a household code of at least 6 characters.';return}
+  settings.worker=base;settings.code=code;
+  info.textContent='Connecting…';
+  let server;
+  try{server=await pullAll(0,code)}catch(e){info.textContent=SYNC_MSG[e.code]||'Couldn’t connect ('+e.code+').';return}
+  const live=server.rows.filter(r=>!r.deleted),local=[...items.values()];
+  if(live.length&&local.length){
+    const ids=new Set(live.map(r=>r.id)),extra=local.filter(i=>!ids.has(i.id));
+    pendingJoin={extra};
+    info.textContent=`The shared inventory has ${live.length} item${live.length===1?'':'s'}. This phone has ${local.length}${extra.length?`, including ${extra.length} that ${extra.length===1?'isn’t':'aren’t'} shared yet`:', all already in the shared list'}.`;
+    $('#joinChoice').hidden=false;
+    $('#joinChoice').innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm pri" data-j="combine">Combine them</button><button type="button" class="btn sm ghost" data-j="replace">Use the shared list only</button></div><p class="muted" style="margin:6px 0 0">Where an item is on both, the shared version is kept. “Use the shared list only” removes this phone’s other items (export a backup first if unsure).</p>';
+    return;
+  }
+  await finishJoin(live.length?[]:local);
+}
+async function finishJoin(upload){
+  const info=$('#syncInfo');
+  try{
+    info.textContent=upload.length?`Uploading ${upload.length} item${upload.length===1?'':'s'}…`:'Downloading the shared inventory…';
+    outbox=[];syncRev=null;
+    if(upload.length)await pushOps(upload.map(putOp));
+    const all=await pullAll(0);
+    applyRemote(all.rows);
+    syncRev=all.rev;settings.sync=true;
+    await Promise.all([store.set('settings',settings),store.set('syncRev',syncRev),store.set('outbox',outbox)]);
+    syncState={ok:true,at:Date.now(),msg:''};
+    renderSyncUI();updateAsOf();render();
+    show('ok','Shared inventory is on',`${items.size} item${items.size===1?'':'s'} in sync on this phone`);
+  }catch(e){info.textContent=SYNC_MSG[e.code]||'Couldn’t finish connecting ('+e.code+').'}
+}
+$('#joinChoice').addEventListener('click',async e=>{
+  const j=e.target.dataset&&e.target.dataset.j;if(!j||!pendingJoin)return;
+  const {extra}=pendingJoin;pendingJoin=null;$('#joinChoice').hidden=true;
+  if(j==='replace')for(const id of [...items.keys()]){items.delete(id);store.del(id).catch(()=>{})}
+  await finishJoin(j==='combine'?extra:[]);
+});
+$('#sJoin').addEventListener('click',joinSharing);
+$('#sSyncNow').addEventListener('click',async()=>{$('#syncInfo').textContent='Syncing…';await syncNow();renderSyncUI()});
+$('#sLeave').addEventListener('click',async()=>{
+  if(outbox.length)await syncNow();
+  settings.sync=false;syncRev=null;outbox=[];
+  await Promise.all([store.set('settings',settings),store.set('syncRev',null),store.set('outbox',[])]);
+  renderSyncUI();updateAsOf();
+  $('#syncInfo').textContent='Sharing is off on this phone. Your items stay here, and the shared copy is unchanged.';
+});
+
+/* ---------- barcode lookup through your Worker ---------- */
+async function lookupUPC(upc){
+  if(lookups[upc])return lookups[upc];
+  const base=(settings.worker||'').trim().replace(/\/+$/,'');
+  if(!base)return {error:'nosetup'};
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);
+  try{
+    const r=await fetch(base+'/upc/'+encodeURIComponent(upc),{signal:ac.signal});
+    const d=await r.json().catch(()=>({}));
+    if(r.status===429||d.error==='limit')return {error:'limit'};
+    if(!r.ok)return {error:d.error==='forbidden'?'forbidden':'relay'};
+    const res={found:!!d.found,title:String(d.title||''),brand:String(d.brand||''),images:(d.images||[]).map(safeUrl).filter(Boolean)};
+    lookups[upc]=res;const keys=Object.keys(lookups);if(keys.length>500)delete lookups[keys[0]];
+    store.set('lookups',lookups).catch(()=>{});
+    return res;
+  }catch(e){return {error:'offline'}}finally{clearTimeout(t)}
+}
 
 /* ---------- UPC helpers ---------- */
 function norm(s){s=String(s||'').replace(/\D/g,'');if(s.length===13&&s[0]==='0')s=s.slice(1);return s}
@@ -275,7 +574,6 @@ function unlockAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioCo
 function beep(ok){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ok?1650:330;o.type=ok?'sine':'square';g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+(ok?.12:.25));o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+(ok?.13:.26))}catch(e){}}
 
 /* ---------- applying a scan ---------- */
-// returns {kind:'ok'|'warn'|'new', title, sub}
 function apply(raw){
   const upc=norm(raw);
   if(upc.length<6)return{kind:'warn',title:'That doesn’t look like a UPC',sub:'Barcodes on Pokémon products are usually 12 digits.'};
@@ -293,18 +591,14 @@ function apply(raw){
 }
 function handleCode(raw){
   const r=apply(raw);
-  if(r.kind==='new'){openEdit(null,r.upc);show('ok','New UPC '+r.upc,checkOK(r.upc)?'Fill in the details to add it.':'Check digit doesn’t match. Double-check the number before saving.');return}
+  if(r.kind==='new'){openEdit(null,r.upc);show('ok','New UPC '+r.upc,checkOK(r.upc)?'Looking it up…':'Check digit doesn’t match. Double-check the number before saving.');return}
   show(r.kind,r.title,r.sub,!!r.changed);
 }
 function show(kind,title,sub,undo){
   const r=$('#result');r.className='result on'+(kind==='warn'?' warn':'');
   r.innerHTML=`<div><b>${esc(title)}</b><span>${esc(sub)}</span></div>${undo?'<button class="btn" id="undo">Undo</button>':''}`;
 }
-function undo(){
-  if(!last)return false;
-  if(last.before)save(last.before);else remove(last.id);
-  last=null;return true;
-}
+function undo(){if(!last)return false;if(last.before)save(last.before);else remove(last.id);last=null;return true}
 $('#result').addEventListener('click',e=>{if(e.target.id==='undo'&&undo())show('ok','Undone','Back to how it was.')});
 function setMode(m){
   mode=m;
@@ -393,13 +687,11 @@ async function tick(){
   if(!scanning)return;
   if(!busy&&vid.readyState>=2&&vid.videoWidth){
     busy=true;
-    // crop the area under the on-screen box (object-fit:cover maths)
     const vw=vid.videoWidth,vh=vid.videoHeight,ew=vid.clientWidth,eh=vid.clientHeight;
-    const sc=Math.max(ew/vw,eh/vh),ox=(vw*sc-ew)/2,oy=(vh*sc-eh)/2;
+    const sc=Math.max(ew/vw,eh/vh),oy=(vh*sc-eh)/2;
     const fr=$('#frame').getBoundingClientRect(),vr=vid.getBoundingClientRect();
-    let sx=(fr.left-vr.left+ox)/sc,sy=(fr.top-vr.top+oy)/sc,sw=fr.width/sc,sh=fr.height/sc;
-    // full camera width (forgiving if the barcode runs past the box), band a bit taller than the box
-    sx=0;sw=vw;sy=Math.max(0,sy-sh*.2);sh=Math.min(vh-sy,sh*1.4);
+    let sy=(fr.top-vr.top+oy)/sc,sh=fr.height/sc;
+    const sx=0,sw=vw;sy=Math.max(0,sy-sh*.2);sh=Math.min(vh-sy,sh*1.4);
     const k=Math.min(1,1280/sw);cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);
     cx.drawImage(vid,sx,sy,sw,sh,0,0,cv.width,cv.height);
     const code=await decodeDrawn();
@@ -416,7 +708,7 @@ function onLive(code){
   const r=apply(upc);
   if(r.kind==='new'){
     beep(true);flash('hit');closeScanner();reopenScanner=true;
-    openEdit(null,r.upc);show('ok','New UPC '+r.upc,'Fill in the details to add it. The scanner reopens after you save.');
+    openEdit(null,r.upc);show('ok','New UPC '+r.upc,'Looking it up… The scanner reopens after you save.');
     return;
   }
   const ok=!!r.changed;beep(ok);flash(ok?'hit':'miss');
@@ -434,27 +726,98 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&scanning)c
 
 /* ---------- edit dialog ---------- */
 const dlg=$('#dlg');
-function openEdit(id,upc){
-  const it=id?items.get(id):null;editing=id;
+let form={},formSeq=0,searchT=null;
+function setPreview(){
+  const u=safeUrl(form.photo)||safeUrl(form.img);
+  $('#pvImg').hidden=!u;$('#pvPh').hidden=!!u;if(u)$('#pvImg').src=u;else $('#pvImg').removeAttribute('src');
+  $('#clearPhoto').hidden=!form.photo;
+}
+function renderLinked(){
+  const box=$('#linkedBox'),p=form.tcgId?byId.get(form.tcgId):null;
+  if(!form.tcgId){box.hidden=true;$('#finder').hidden=false;return}
+  box.hidden=false;$('#finder').hidden=true;
+  const pr=priceOf(p);
+  box.innerHTML=`<div class="linked"><img src="${esc(tcgImg(form.tcgId))}" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'"><span class="t">${esc(p?p[1]:'TCGplayer product #'+form.tcgId)}<span class="s">${esc(p?p.set:(catalog?'No longer in the price file':'Price file not loaded'))}</span></span><span class="p">${pr!=null?esc(money(pr)):''}</span></div>
+  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="chgLink">Change match</button><button type="button" class="btn sm ghost" id="unLink">Unlink</button>${p?`<a class="btn sm ghost" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" href="https://www.tcgplayer.com/product/${+form.tcgId}" target="_blank" rel="noopener">View on TCGplayer</a>`:''}</div>`;
+}
+function runSearch(){
+  const ul=$('#tcgRes'),q=$('#tcgQ').value;
+  if(!catalog){ul.innerHTML=`<li class="muted">${catErr==='missing'?'The price file hasn’t been built yet. Run the “Update prices” action on GitHub (see README).':'Price list not available right now (offline?).'}</li>`;return}
+  if(!q.trim()){ul.innerHTML='<li class="muted">Type a set and product, e.g. “Prismatic Evolutions elite trainer box”.</li>';return}
+  const res=searchCatalog(q,10);
+  ul.innerHTML=res.length?res.map(p=>{const pr=priceOf(p);return `<li><button type="button" data-id="${+p[0]}"><img src="${esc(tcgImg(p[0]))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'"><span class="t">${esc(p[1])}<span class="s">${esc(p.set)}</span></span><span class="p">${pr!=null?esc(money(pr)):'—'}</span></button></li>`}).join(''):'<li class="muted">No matches. Try fewer words, like the set name plus “booster box”.</li>';
+}
+function cleanSet(s){return String(s||'').replace(/^[A-Za-z0-9]{1,6}\s*[-:]\s*/,'').trim()}
+function linkTo(id){
+  const p=byId.get(id);if(!p)return;
+  form.tcgId=id;form.img=tcgImg(id);
+  const nameEl=$('#fName');
+  if(!nameEl.value.trim()||nameEl.value===form.autoName){nameEl.value=p[1];form.autoName=p[1]}
+  if(!$('#fSet').value.trim()||$('#fSet').value===form.autoSet){$('#fSet').value=cleanSet(p.set);form.autoSet=$('#fSet').value}
+  if(!editing||$('#fType').value==='Other')$('#fType').value=guessType(p[1]);
+  const pr=priceOf(p);if(pr!=null&&$('#fAuto').checked)$('#fVal').value=pr;
+  setPreview();renderLinked();
+}
+async function openEdit(id,upc){
+  const it=id?items.get(id):null;editing=id;const seq=++formSeq;
+  form={tcgId:it?it.tcgId||null:null,img:it?it.img||'':'',photo:it?it.photo||'':'',autoName:'',autoSet:''};
   $('#dlgT').textContent=it?'Edit item':'New item';
   $('#fUpc').value=it?(it.upc||''):(upc||'');$('#fUpc').readOnly=!!it;
   $('#fName').value=it?it.name:'';
   $('#fSet').value=it?(it.set||''):'';
-  $('#fType').value=it?(it.type||'Other'):'Booster pack';
+  $('#fType').value=it?(it.type||'Other'):'Other';
   $('#fQty').value=it?(+it.qty||0):1;
   $('#fCost').value=it&&has(it.cost)?it.cost:'';
   $('#fVal').value=it&&has(it.value)?it.value:'';
   $('#fNotes').value=it?(it.notes||''):'';
+  $('#fAuto').checked=it?it.auto!==false:true;
   $('#del').hidden=!it;$('#del').textContent='Delete';$('#del').dataset.armed='';
+  $('#lk').textContent='';
+  $('#catInfo').textContent=catalog?`${catalog.p.length.toLocaleString()} products · ${nice(catalog.updated)}`:'';
+  $('#tcgQ').value=it&&!it.tcgId?[it.name,it.set].filter(Boolean).join(' '):'';
+  setPreview();renderLinked();runSearch();
   if(!dlg.open)dlg.showModal();
-  setTimeout(()=>{(it?$('#fQty'):$('#fName')).focus()},60);
+  if(it)return;
+  setTimeout(()=>{if(seq===formSeq&&!$('#fUpc').value)$('#fName').focus()},60);
+  if(!upc){$('#lk').textContent='Search TCGplayer below to fill this in.';return}
+  if(!catalog)await loadCatalog();
+  if(seq!==formSeq)return;
+  $('#catInfo').textContent=catalog?`${catalog.p.length.toLocaleString()} products · ${nice(catalog.updated)}`:'';
+  $('#lk').textContent='Looking up barcode…';
+  const r=await lookupUPC(upc);
+  if(seq!==formSeq||!dlg.open)return;
+  const msgs={nosetup:'Barcode lookup isn’t set up yet (Settings). Search TCGplayer below.',limit:'Free barcode lookups are used up for today. Search TCGplayer below.',offline:'Couldn’t reach the lookup relay. Search TCGplayer below.',relay:'The lookup relay returned an error. Search TCGplayer below.',forbidden:'The relay refused this app. Check ALLOWED_ORIGIN in the Worker settings.'};
+  if(r.error){$('#lk').textContent=msgs[r.error]||msgs.relay;runSearch();return}
+  if(!r.found){$('#lk').textContent='Not in the barcode database. Search TCGplayer below by name.';runSearch();return}
+  $('#lk').textContent='Barcode found: '+r.title;
+  if(!form.img&&r.images[0]){form.img=r.images[0];setPreview()}
+  if(!$('#fName').value.trim()){$('#fName').value=r.title.replace(/^pok[eé]mon\s*(tcg)?\s*:?\s*/i,'').slice(0,120);form.autoName=$('#fName').value}
+  if($('#fType').value==='Other')$('#fType').value=guessType(r.title);
+  $('#tcgQ').value=r.title;runSearch();
+  const top=searchCatalog(r.title,2);
+  if(top.length)$('#lk').textContent+=' · Tap the matching product below to get its price.';
 }
+$('#pvImg').addEventListener('error',()=>{$('#pvImg').hidden=true;$('#pvPh').hidden=false});
+$('#tcgQ').addEventListener('input',()=>{clearTimeout(searchT);searchT=setTimeout(runSearch,150)});
+$('#tcgRes').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)linkTo(+b.dataset.id)});
+$('#linkedBox').addEventListener('click',e=>{
+  if(e.target.id==='chgLink'){$('#linkedBox').hidden=true;$('#finder').hidden=false;if(!$('#tcgQ').value)$('#tcgQ').value=[$('#fName').value,$('#fSet').value].filter(Boolean).join(' ');runSearch();$('#tcgQ').focus()}
+  if(e.target.id==='unLink'){if(form.img===tcgImg(form.tcgId))form.img='';form.tcgId=null;setPreview();renderLinked();runSearch()}
+});
+$('#fAuto').addEventListener('change',()=>{if($('#fAuto').checked&&form.tcgId){const pr=priceOf(byId.get(form.tcgId));if(pr!=null)$('#fVal').value=pr}});
+async function shrinkToDataUrl(f,max){
+  const img=await loadImg(f),c=document.createElement('canvas'),s=Math.min(1,max/Math.max(img.width,img.height));
+  c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.72);
+}
+$('#ownPhoto').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{form.photo=await shrinkToDataUrl(f,600);setPreview()}catch(err){$('#lk').textContent='Couldn’t use that photo.'}});
+$('#clearPhoto').addEventListener('click',()=>{form.photo='';setPreview()});
 function closeEdit(saved){
-  dlg.close();
+  formSeq++;dlg.close();
   if(reopenScanner){reopenScanner=false;if(saved)openScanner()}
 }
 $('#cancel').addEventListener('click',()=>closeEdit(false));
-dlg.addEventListener('cancel',()=>{reopenScanner=false});
+dlg.addEventListener('cancel',()=>{formSeq++;reopenScanner=false});
 $('#frm').addEventListener('submit',e=>{
   e.preventDefault();
   const name=$('#fName').value.trim();if(!name){$('#fName').focus();return}
@@ -465,12 +828,20 @@ $('#frm').addEventListener('submit',e=>{
     closeEdit(true);show('ok','Added to '+ex.name,'That UPC was already in your stock, so the quantity was added.',true);return;
   }
   const id=editing||upc||('n'+Date.now().toString(36));
+  const value=$('#fVal').value===''?'':num($('#fVal').value);
+  const auto=$('#fAuto').checked;
+  let hist=old&&Array.isArray(old.hist)?old.hist:[],valueDate=old?old.valueDate||'':'';
+  if(has(value)&&(!old||value!==old.value)){
+    const day=form.tcgId&&auto&&catalog?String(catalog.updated).slice(0,10):localDay();
+    hist=addHist({hist},value,day);valueDate=day;
+  }
   const it={id,upc,name,set:$('#fSet').value.trim(),type:$('#fType').value,qty:Math.max(0,parseInt($('#fQty').value)||0),
-    cost:$('#fCost').value===''?'':num($('#fCost').value),value:$('#fVal').value===''?'':num($('#fVal').value),
-    notes:$('#fNotes').value.trim(),added:old?old.added||Date.now():Date.now(),updated:Date.now()};
+    cost:$('#fCost').value===''?'':num($('#fCost').value),value,notes:$('#fNotes').value.trim(),
+    tcgId:form.tcgId||null,img:safeUrl(form.img),photo:safeUrl(form.photo),auto,hist,valueDate,
+    added:old?old.added||Date.now():Date.now(),updated:Date.now()};
   last={id,before:old?{...old}:null};
-  save(it);closeEdit(true);
-  show('ok',(old?'Updated ':'Added ')+name,`${it.qty} on hand${upc?' · UPC '+upc:''}`,true);
+  save(it);closeEdit(true);updateAsOf();
+  show('ok',(old?'Updated ':'Added ')+name,`${it.qty} on hand${upc?' · UPC '+upc:''}${it.tcgId?' · price linked':''}`,true);
 });
 $('#del').addEventListener('click',()=>{
   const b=$('#del');
@@ -481,11 +852,39 @@ $('#del').addEventListener('click',()=>{
 });
 $('#addManual').addEventListener('click',()=>openEdit(null,''));
 
+/* ---------- settings ---------- */
+const setDlg=$('#setDlg');
+function catStatus(){
+  $('#sCat').textContent=catalog?`${catalog.p.length.toLocaleString()} sealed products in your price file, TCGplayer market prices from ${nice(catalog.updated)}. Linked items update automatically each day you open the app.`:catErr==='missing'?'No price file yet. On GitHub, open Actions › “Update prices and publish app” › Run workflow.':'Price file not reachable (offline?).';
+}
+$('#openSet').addEventListener('click',()=>{$('#sWorker').value=settings.worker||'';$('#sCode').value=settings.code||'';$('#sTestMsg').textContent='';pendingJoin=null;$('#joinChoice').hidden=true;catStatus();renderSyncUI();setDlg.showModal()});
+$('#sClose').addEventListener('click',()=>setDlg.close());
+$('#setFrm').addEventListener('submit',e=>{e.preventDefault();settings.worker=$('#sWorker').value.trim().replace(/\/+$/,'');store.set('settings',settings).catch(()=>{});setDlg.close();show('ok','Settings saved',settings.worker?'Barcode lookups will use your relay.':'Barcode lookup is off.')});
+$('#sTest').addEventListener('click',async()=>{
+  const base=$('#sWorker').value.trim().replace(/\/+$/,''),m=$('#sTestMsg');
+  if(!/^(https:\/\/|http:\/\/localhost[:/])/.test(base+'/')){m.textContent='Enter the full https:// address.';return}
+  m.textContent='Testing…';
+  try{const r=await fetch(base+'/ping');const d=await r.json();m.textContent=d&&d.ok?'Connected ✓'+(d.sync?' · sharing available':' · sharing not set up in Cloudflare yet'):r.status===403?'Relay refused this app: check ALLOWED_ORIGIN.':'Unexpected reply.'}
+  catch(e){m.textContent='Couldn’t connect. Check the address and ALLOWED_ORIGIN.'}
+});
+$('#sRefresh').addEventListener('click',async()=>{$('#sCat').textContent='Checking for new prices…';await loadCatalog(true);catStatus();if(catalog)applyPrices(true);render()});
+$('#sMatchAll').addEventListener('click',async()=>{
+  if(!catalog)await loadCatalog();
+  const un=[...items.values()].filter(i=>!i.tcgId);
+  if(!un.length){$('#sCat').textContent='Every item is already linked to a TCGplayer product.';return}
+  setDlg.close();openEdit(un[0].id);
+  show('ok',`${un.length} item${un.length===1?'':'s'} without a price link`,'Pick the matching product for each. Filter the list by “No price link” to work through them.');
+  $('#fKind').value='__unlinked';render();
+});
+
 /* ---------- list ---------- */
 function render(){
   const all=[...items.values()];
-  let units=0,paid=0,val=0,valBasis=0;
-  for(const it of all){const n=+it.qty||0;units+=n;if(has(it.cost))paid+=n*num(it.cost);if(has(it.value)){val+=n*num(it.value);valBasis+=n*(has(it.cost)?num(it.cost):0)}}
+  let units=0,paid=0,val=0,valBasis=0,mv=0;
+  for(const it of all){
+    const n=+it.qty||0;units+=n;if(has(it.cost))paid+=n*num(it.cost);
+    if(has(it.value)){val+=n*num(it.value);valBasis+=n*(has(it.cost)?num(it.cost):0)}
+  }
   $('#sUnits').textContent=units.toLocaleString();
   $('#sProducts').textContent=all.length.toLocaleString();
   $('#sPaid').textContent=money(paid);
@@ -494,18 +893,23 @@ function render(){
   $('#sGain').textContent=val?(g>=0?'▲ ':'▼ ')+money(Math.abs(g))+' vs paid':'';
   if(!loaded)return;
   const term=$('#q').value.trim().toLowerCase(),kind=$('#fKind').value,so=$('#sort').value;
-  const rows=all.filter(it=>(!kind||it.type===kind)&&(!term||[it.name,it.set,it.upc,it.notes,it.type].join(' ').toLowerCase().includes(term)));
+  const rows=all.filter(it=>(!kind||(kind==='__unlinked'?!it.tcgId:it.type===kind))&&(!term||[it.name,it.set,it.upc,it.notes,it.type].join(' ').toLowerCase().includes(term)));
+  const chg=new Map(rows.map(it=>[it.id,change30(it)]));
   const by={recent:(a,b)=>(b.updated||0)-(a.updated||0),name:(a,b)=>String(a.name).localeCompare(b.name),qty:(a,b)=>(+b.qty||0)-(+a.qty||0),
-    value:(a,b)=>(+b.qty||0)*num(b.value)-(+a.qty||0)*num(a.value),set:(a,b)=>String(a.set||'~').localeCompare(b.set||'~')||String(a.name).localeCompare(b.name)};
+    value:(a,b)=>(+b.qty||0)*num(b.value)-(+a.qty||0)*num(a.value),
+    move:(a,b)=>Math.abs((chg.get(b.id)||{d:0}).d*(+b.qty||0))-Math.abs((chg.get(a.id)||{d:0}).d*(+a.qty||0)),
+    set:(a,b)=>String(a.set||'~').localeCompare(b.set||'~')||String(a.name).localeCompare(b.name)};
   rows.sort(by[so]);
   $('#items').innerHTML=rows.map(it=>{
-    const n=+it.qty||0,v=has(it.value)?num(it.value):null,c=has(it.cost)?num(it.cost):null;
+    const n=+it.qty||0,v=has(it.value)?num(it.value):null,c=has(it.cost)?num(it.cost):null,ch=chg.get(it.id);
     const vt=v!=null?`${money(v)} each · ${money(v*n)} total`:c!=null?`Paid ${money(c)} each`:'';
-    return `<li class="it" data-id="${esc(it.id)}"><button class="main" data-act="edit"><span class="nm">${esc(it.name)}</span><span class="meta"><span class="tag">${esc(it.type||'Other')}</span>${esc(it.set||'')}${it.set&&it.upc?' · ':''}${it.upc?'UPC '+esc(it.upc):''}</span>${vt?`<span class="val">${esc(vt)}</span>`:''}</button><div class="qty"><button data-act="dec" aria-label="Remove one ${esc(it.name)}">−</button><b class="${n?'':'zero'}">${n}</b><button data-act="inc" aria-label="Add one ${esc(it.name)}">+</button></div></li>`;
+    const ct=ch?` <span class="${ch.d>0?'up':'down'}">${ch.d>0?'▲':'▼'} ${esc(money(Math.abs(ch.d)))} since ${esc(nice(ch.since))}</span>`:'';
+    const th=safeUrl(it.photo)||(it.tcgId?tcgImg(it.tcgId):safeUrl(it.img));
+    return `<li class="it" data-id="${esc(it.id)}">${th?`<img class="th" src="${esc(th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'th'}))">`:'<span class="th"></span>'}<button class="main" data-act="edit"><span class="nm">${esc(it.name)}</span><span class="meta"><span class="tag">${esc(it.type||'Other')}</span>${esc(it.set||'')}${it.set&&it.upc?' · ':''}${it.upc?'UPC '+esc(it.upc):''}</span>${vt||ct?`<span class="val">${esc(vt)}${ct}</span>`:''}</button><div class="qty"><button data-act="dec" aria-label="Remove one ${esc(it.name)}">−</button><b class="${n?'':'zero'}">${n}</b><button data-act="inc" aria-label="Add one ${esc(it.name)}">+</button></div></li>`;
   }).join('');
   const em=$('#empty');
   if(!all.length){em.hidden=false;em.innerHTML='<b>No items yet</b>Tap “Start scanning” and point the camera at your first barcode.'}
-  else if(!rows.length){em.hidden=false;em.innerHTML='<b>No matches</b>Try another search or type.'}
+  else if(!rows.length){em.hidden=false;em.innerHTML=kind==='__unlinked'?'<b>All linked</b>Every item has a TCGplayer price match.':'<b>No matches</b>Try another search or type.'}
   else em.hidden=true;
 }
 $('#items').addEventListener('click',e=>{
@@ -519,13 +923,13 @@ $('#items').addEventListener('click',e=>{
 ['#q','#fKind','#sort'].forEach(s=>$(s).addEventListener('input',render));
 
 /* ---------- backup / CSV ---------- */
-const COLS=['upc','name','set','type','qty','cost','value','notes'];
+const COLS=['upc','name','set','type','qty','cost','value','notes','tcgplayer_id','image_url','value_date'];
+const FIELD={tcgplayer_id:'tcgId',image_url:'img',value_date:'valueDate'};
 function toCSV(){
   const cell=v=>{v=String(v??'');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const rows=[...items.values()].sort((a,b)=>String(a.name).localeCompare(b.name));
-  return [COLS.join(','),...rows.map(it=>COLS.map(k=>cell(it[k])).join(','))].join('\n');
+  return [COLS.join(','),...rows.map(it=>COLS.map(k=>cell(it[FIELD[k]||k])).join(','))].join('\n');
 }
-function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function showBackup(){
   const el=$('#backup');
   if(!items.size){el.textContent='';return}
@@ -537,7 +941,7 @@ function showBackup(){
 function markBackup(){lastBackup=Date.now();store.set('lastBackup',lastBackup).catch(()=>{});showBackup()}
 $('#exp').addEventListener('click',async()=>{
   if(!items.size){show('warn','Nothing to export yet','Add some items first.');return}
-  const name=`pokemon-inventory-${today()}.csv`,file=new File([toCSV()],name,{type:'text/csv'});
+  const name=`pokemon-inventory-${localDay()}.csv`,file=new File([toCSV()],name,{type:'text/csv'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file],title:'Pokémon inventory backup'});markBackup();show('ok','Backup shared','Saved wherever you sent it (Files, iCloud Drive, email…).');return}
     catch(e){if(e&&e.name==='AbortError')return}
@@ -558,19 +962,21 @@ $('#impFrm').addEventListener('submit',e=>{
   e.preventDefault();
   const rows=parseCSV($('#impTxt').value);
   if(rows.length<2){impDlg.close();show('warn','Nothing to import','Include a header row and at least one item.');return}
-  const head=rows[0].map(h=>h.trim().toLowerCase().replace(/^quantity$/,'qty').replace(/^(price|paid)$/,'cost').replace(/^(kind|category)$/,'type'));
+  const head=rows[0].map(h=>h.trim().toLowerCase().replace(/\s+/g,'_').replace(/^quantity$/,'qty').replace(/^(price|paid)$/,'cost').replace(/^(kind|category)$/,'type'));
   let n=0;
   rows.slice(1).forEach((r,i)=>{
     const o={};head.forEach((h,j)=>{if(COLS.includes(h))o[h]=(r[j]||'').trim()});
     if(!o.name&&!o.upc)return;
     const upc=norm(o.upc),id=upc||('n'+Date.now().toString(36)+i),old=items.get(id)||{};
+    const tid=parseInt(o.tcgplayer_id);
     save({...old,id,upc,name:o.name||old.name||'Unnamed item',set:o.set??old.set??'',type:TYPES.includes(o.type)?o.type:(old.type||'Other'),
       qty:has(o.qty)?Math.max(0,parseInt(o.qty)||0):(+old.qty||0),
       cost:has(o.cost)?num(o.cost.replace(/[$,]/g,'')):(old.cost??''),value:has(o.value)?num(o.value.replace(/[$,]/g,'')):(old.value??''),
-      notes:o.notes??old.notes??'',added:old.added||Date.now(),updated:Date.now()});
+      notes:o.notes??old.notes??'',tcgId:tid>0?tid:(old.tcgId||null),img:safeUrl(o.image_url)||old.img||'',valueDate:o.value_date||old.valueDate||'',
+      added:old.added||Date.now(),updated:Date.now()});
     n++;
   });
-  impDlg.close();show('ok',`Imported ${n} item${n===1?'':'s'}`,'Rows with a matching UPC were updated.');showBackup();
+  impDlg.close();show('ok',`Imported ${n} item${n===1?'':'s'}`,'Rows with a matching UPC were updated.');showBackup();updateAsOf();
 });
 
 /* ---------- offline support ---------- */
