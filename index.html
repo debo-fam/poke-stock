@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pokémon inventory</title>
+<meta name="theme-color" content="#d7261e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Poké Stock">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141110);--ink:light-dark(#1b1918,#f4f0ec);--sub:light-dark(#6b645e,#aaa199);--card:light-dark(#f4f1ee,#211c1a);--line:light-dark(#e4ded8,#352e2a);--red:light-dark(#d7261e,#b3201a);--yel:#ffcc00;--good:light-dark(#18794e,#4cc38a);--bad:light-dark(#c4320a,#ff7a5c)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body.noscroll{overflow:hidden}
+h1,h2,h3{margin:0;line-height:1.05}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+.btn{min-height:48px;border:0;border-radius:12px;padding:0 18px;font-weight:600;background:var(--card)}
+.btn.pri{background:var(--red);color:#fff}
+.btn.ghost{background:none;border:1.5px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 20px}
+.top h1{font-size:clamp(28px,7vw,40px);font-weight:800;letter-spacing:-.01em}
+.top .row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top .row span{font-size:13px;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.stat{background:rgb(0 0 0/.16);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:clamp(19px,5vw,28px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;opacity:.9}
+.stat em{font-size:13px;display:block;margin-top:2px}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="row"><h1>Pokémon inventory</h1><span id="store">Stored on this device</span></div>
+    <div class="stats">
+      <div class="stat"><b id="sUnits">0</b><span>Units on hand</span></div>
+      <div class="stat"><b id="sProducts">0</b><span>Products</span></div>
+      <div class="stat"><b id="sPaid">$0</b><span>Paid</span></div>
+      <div class="stat"><b id="sValue">$0</b><span>Market value</span><em id="sGain"></em></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.scan{padding:18px 0 8px}
+.mode{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:14px;padding:4px;margin-bottom:12px}
+.mode button{border:0;background:none;border-radius:11px;min-height:44px;font-weight:600;color:var(--sub)}
+.mode button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.15)}
+.mode button[data-m=remove][aria-pressed=true]{color:var(--bad)}
+.shoot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:clamp(170px,30vh,260px);border:0;border-radius:22px;background:var(--ink);color:var(--bg);overflow:hidden;text-align:center;padding:20px}
+.shoot svg{position:absolute;inset:18% 12%;width:76%;height:64%;opacity:.13}
+.shoot i{position:absolute;left:8%;right:8%;height:3px;background:var(--yel);box-shadow:0 0 16px var(--yel);top:30%;animation:beam 2.4s ease-in-out infinite alternate;border-radius:2px}
+@keyframes beam{to{top:70%}}
+.shoot strong{position:relative;font-size:clamp(24px,6vw,32px);font-weight:800}
+.shoot small{position:relative;font-size:15px;opacity:.75}
+.shoot.remove{background:var(--bad);color:#fff}
+.alt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.alt input{flex:1 1 180px;min-height:48px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:0 14px;font-size:17px;letter-spacing:.04em}
+.pick{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+.pick input{position:absolute;inset:0;opacity:0}
+.result{margin-top:14px;border-radius:16px;padding:14px 16px;background:var(--card);display:none;gap:12px;align-items:center;border-left:6px solid var(--good)}
+.result.on{display:flex;flex-wrap:wrap}
+.result.warn{border-left-color:var(--bad)}
+.result div{flex:1 1 220px}
+.result b{display:block;font-size:18px}
+.result span{color:var(--sub);font-size:14px}
+</style>
+<section class="scan wrap" aria-label="Scan">
+  <div class="mode" role="group" aria-label="Scan mode">
+    <button data-m="add" aria-pressed="true">Scan adds +1</button>
+    <button data-m="remove" aria-pressed="false">Scan removes −1</button>
+  </div>
+  <button class="shoot" id="shoot">
+    <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><g fill="currentColor"><rect x="0" width="3" height="40"/><rect x="5" width="1.5" height="40"/><rect x="8" width="4" height="40"/><rect x="14" width="1.5" height="40"/><rect x="18" width="2.5" height="40"/><rect x="23" width="1.5" height="40"/><rect x="27" width="5" height="40"/><rect x="34" width="1.5" height="40"/><rect x="38" width="3" height="40"/><rect x="43" width="1.5" height="40"/><rect x="47" width="4" height="40"/><rect x="53" width="2" height="40"/><rect x="58" width="1.5" height="40"/><rect x="62" width="5" height="40"/><rect x="69" width="1.5" height="40"/><rect x="73" width="3" height="40"/><rect x="78" width="1.5" height="40"/><rect x="82" width="4" height="40"/><rect x="88" width="1.5" height="40"/><rect x="92" width="3" height="40"/><rect x="97" width="3" height="40"/></g></svg>
+    <i></i>
+    <strong id="shootT">Start scanning</strong>
+    <small id="shootS">Point the camera at barcodes. Each one adds 1.</small>
+  </button>
+  <div class="alt">
+    <input id="upcIn" inputmode="numeric" autocomplete="off" placeholder="Or type / scanner-gun a UPC" aria-label="UPC">
+    <button class="btn pri" id="upcGo">Go</button>
+    <span class="btn ghost pick">Take photo<input type="file" id="photo" accept="image/*" aria-label="Read a barcode from a photo"></span>
+  </div>
+  <div class="result" id="result" role="status" aria-live="polite"></div>
+</section>
+
+<style>
+.list{padding:18px 0 calc(40px + env(safe-area-inset-bottom))}
+.list h2{font-size:24px;font-weight:700;margin-bottom:12px}
+.tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:12px}
+.tools input,.tools select{min-height:44px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:0 12px;font-size:16px;width:100%}
+@media(max-width:560px){.tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/-1}}
+ul#items{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.it .main{border:0;background:none;text-align:left;padding:4px 0;min-height:44px}
+.it .nm{font-weight:600;font-size:17px;line-height:1.25;display:block}
+.it .meta,.it .val{font-size:13px;color:var(--sub);display:block;margin-top:2px;font-variant-numeric:tabular-nums}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:44px;height:44px;border-radius:12px;border:0;background:var(--card);font-size:22px;font-weight:600;line-height:1}
+.qty b{min-width:38px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
+.qty b.zero{color:var(--bad)}
+.tag{display:inline-block;font-size:12px;background:var(--yel);color:#1b1918;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:600}
+.empty{padding:36px 8px;text-align:center;color:var(--sub)}
+.empty b{display:block;color:var(--ink);font-size:19px;margin-bottom:4px}
+.foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.foot .btn{min-height:44px}
+.note{font-size:13px;color:var(--sub);margin-top:10px}
+.backup{margin-top:14px;font-size:14px;color:var(--sub)}
+.backup.due{color:var(--bad);font-weight:600}
+</style>
+<section class="list wrap" aria-label="Inventory">
+  <h2>Your stock</h2>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search name, set, UPC" aria-label="Search">
+    <select id="fKind" aria-label="Filter by type"><option value="">All types</option></select>
+    <select id="sort" aria-label="Sort">
+      <option value="recent">Recently changed</option>
+      <option value="name">Name A–Z</option>
+      <option value="qty">Most units</option>
+      <option value="value">Highest value</option>
+      <option value="set">Set</option>
+    </select>
+  </div>
+  <ul id="items"></ul>
+  <div class="empty" id="empty"><b>Loading…</b></div>
+  <div class="foot">
+    <button class="btn" id="addManual">Add item without barcode</button>
+    <button class="btn pri" id="exp">Back up / export CSV</button>
+    <button class="btn" id="copy">Copy CSV</button>
+    <button class="btn" id="imp">Import CSV</button>
+  </div>
+  <p class="backup" id="backup"></p>
+  <p class="note">Your inventory is kept only on this phone. Nothing is uploaded. Export a CSV now and then (to Files, iCloud Drive or email) so you have a backup.</p>
+</section>
+
+<style>
+#scanner{position:fixed;inset:0;z-index:50;background:#000;color:#fff;display:flex;flex-direction:column}
+#scanner[hidden]{display:none}
+#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame{position:absolute;left:6%;right:6%;top:50%;height:28%;transform:translateY(-55%);border:3px solid rgb(255 255 255/.9);border-radius:18px;box-shadow:0 0 0 100vmax rgb(0 0 0/.45);transition:border-color .15s}
+.frame::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:2px;background:var(--yel);box-shadow:0 0 12px var(--yel)}
+.frame.hit{border-color:#4cc38a}
+.frame.miss{border-color:#ff7a5c}
+.sbar{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.sbar .btn{background:rgb(0 0 0/.55);color:#fff;min-height:44px}
+.sbar .mtag{font-weight:700;background:rgb(0 0 0/.55);border-radius:10px;padding:8px 12px;font-size:15px}
+.sbar .mtag.remove{background:#c4320a}
+.sbot{position:relative;margin-top:auto;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgb(0 0 0/.75) 30%)}
+.smsg{font-size:19px;font-weight:700;min-height:28px}
+.ssub{font-size:14px;opacity:.85;min-height:21px}
+.sbot .row{display:flex;gap:8px;margin-top:12px}
+.sbot .btn{flex:1;background:rgb(255 255 255/.16);color:#fff}
+.sbot .btn.pri{background:var(--red)}
+</style>
+<div id="scanner" hidden role="dialog" aria-label="Barcode scanner">
+  <video id="vid" playsinline muted autoplay></video>
+  <div class="frame" id="frame"></div>
+  <div class="sbar"><span class="mtag" id="smode">Adding +1</span><div style="display:flex;gap:8px"><button class="btn" id="torch" hidden>Light</button><button class="btn" id="sflip">Switch mode</button></div></div>
+  <div class="sbot">
+    <div class="smsg" id="smsg">Line the barcode up in the box</div>
+    <div class="ssub" id="ssub">Hold steady about 4–6 inches away</div>
+    <div class="row"><button class="btn" id="sundo" disabled>Undo last</button><button class="btn pri" id="sdone">Done</button></div>
+  </div>
+</div>
+
+<style>
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.35)}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog form{padding:18px;display:grid;gap:12px}
+dialog h3{font-size:22px}
+.fld{display:grid;gap:4px}
+.fld span{font-size:13px;color:var(--sub)}
+.fld input,.fld select,.fld textarea{min-height:46px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 12px;font-size:16px;width:100%}
+.fld textarea{min-height:80px;resize:vertical}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.acts div{display:flex;gap:8px}
+.btn.danger{background:none;color:var(--bad);border:1.5px solid currentColor}
+</style>
+<dialog id="dlg">
+  <form id="frm" method="dialog">
+    <h3 id="dlgT">New item</h3>
+    <label class="fld"><span>UPC</span><input id="fUpc" inputmode="numeric" autocomplete="off"></label>
+    <label class="fld"><span>Name</span><input id="fName" required placeholder="e.g. Elite Trainer Box"></label>
+    <div class="g2">
+      <label class="fld"><span>Set / series</span><input id="fSet" placeholder="e.g. Scarlet &amp; Violet"></label>
+      <label class="fld"><span>Type</span><select id="fType"></select></label>
+    </div>
+    <div class="g3">
+      <label class="fld"><span>Quantity</span><input id="fQty" type="number" min="0" step="1" inputmode="numeric"></label>
+      <label class="fld"><span>Paid each ($)</span><input id="fCost" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      <label class="fld"><span>Value each ($)</span><input id="fVal" type="number" min="0" step="0.01" inputmode="decimal"></label>
+    </div>
+    <label class="fld"><span>Notes</span><textarea id="fNotes" placeholder="Condition, where stored, sealed / opened…"></textarea></label>
+    <div class="acts">
+      <button type="button" class="btn danger" id="del" hidden>Delete</button>
+      <div><button type="button" class="btn" id="cancel">Cancel</button><button type="submit" class="btn pri" id="saveBtn">Save</button></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="impDlg">
+  <form id="impFrm" method="dialog">
+    <h3>Import CSV</h3>
+    <p class="note" style="margin:0">Choose a CSV file (such as a backup from this app or the Claude version), or paste the text. Columns: upc, name, set, type, qty, cost, value, notes. Rows whose UPC already exists are updated.</p>
+    <span class="btn ghost pick" style="justify-content:center">Choose CSV file<input type="file" id="impFile" accept=".csv,text/csv,text/plain"></span>
+    <label class="fld"><span>CSV text</span><textarea id="impTxt" style="min-height:160px"></textarea></label>
+    <div class="acts"><span></span><div><button type="button" class="btn" id="impCancel">Cancel</button><button type="submit" class="btn pri">Import</button></div></div>
+  </form>
+</dialog>
+
+<canvas id="cv" hidden></canvas>
+<script src="zxing.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:Math.abs(n)>=1000?0:2}).format(n||0);
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const has=v=>v!==''&&v!=null;
+const TYPES=['Booster pack','Booster bundle','Booster box','Elite Trainer Box','Collection box','Tin','Blister pack','Build & Battle','Theme / battle deck','Single card','Graded card','Binder / accessory','Video game','Plush','Figure / toy','Other'];
+$('#fType').innerHTML=TYPES.map(t=>`<option>${esc(t)}</option>`).join('');
+$('#fKind').innerHTML+=TYPES.map(t=>`<option>${esc(t)}</option>`).join('');
+
+/* ---------- on-device storage (IndexedDB) ---------- */
+const store={db:null,
+  open(){return new Promise((ok,no)=>{const r=indexedDB.open('pokemon-inventory',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('meta')};r.onsuccess=()=>ok(this.db=r.result);r.onerror=()=>no(r.error)})},
+  run(name,mode,fn){return new Promise((ok,no)=>{if(!this.db)return ok(null);const t=this.db.transaction(name,mode),req=fn(t.objectStore(name));t.oncomplete=()=>ok(req&&req.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})},
+  all(){return this.run('items','readonly',s=>s.getAll())},
+  put(it){return this.run('items','readwrite',s=>s.put(it))},
+  del(id){return this.run('items','readwrite',s=>s.delete(id))},
+  get(k){return this.run('meta','readonly',s=>s.get(k))},
+  set(k,v){return this.run('meta','readwrite',s=>s.put(v,k))}
+};
+let items=new Map(),loaded=false,mode='add',last=null,editing=null,reopenScanner=false,lastBackup=null;
+function save(it){items.set(it.id,it);render();store.put(it).catch(saveFail)}
+function remove(id){items.delete(id);render();store.del(id).catch(saveFail)}
+function saveFail(e){show('warn','Couldn’t save on this device',(e&&e.message)||'Storage may be full or blocked (Private Browsing doesn’t keep data).')}
+(async()=>{
+  try{
+    await store.open();
+    const rows=await store.all()||[];
+    for(const r of rows)items.set(r.id,r);
+    lastBackup=await store.get('lastBackup')||null;
+    if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
+  }catch(e){
+    $('#store').textContent='Not saving';
+    show('warn','This browser won’t store data','Turn off Private Browsing, or add this app to your Home Screen.');
+  }
+  loaded=true;render();showBackup();
+  if(items.size&&(!lastBackup||Date.now()-lastBackup>14*864e5))show('warn','Time for a backup',lastBackup?'Your last export was over two weeks ago.':'You haven’t exported a backup yet. Tap “Back up / export CSV”.');
+})();
+
+/* ---------- UPC helpers ---------- */
+function norm(s){s=String(s||'').replace(/\D/g,'');if(s.length===13&&s[0]==='0')s=s.slice(1);return s}
+function checkOK(s){if(!/^(\d{8}|\d{12,14})$/.test(s))return false;const d=[...s].map(Number),c=d.pop();let t=0;d.reverse().forEach((n,i)=>t+=n*(i%2?1:3));return (10-t%10)%10===c}
+
+/* ---------- sound ---------- */
+let ac=null;
+function unlockAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function beep(ok){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ok?1650:330;o.type=ok?'sine':'square';g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+(ok?.12:.25));o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+(ok?.13:.26))}catch(e){}}
+
+/* ---------- applying a scan ---------- */
+// returns {kind:'ok'|'warn'|'new', title, sub}
+function apply(raw){
+  const upc=norm(raw);
+  if(upc.length<6)return{kind:'warn',title:'That doesn’t look like a UPC',sub:'Barcodes on Pokémon products are usually 12 digits.'};
+  const it=items.get(upc);
+  if(mode==='add'){
+    if(!it)return{kind:'new',upc};
+    const n=(+it.qty||0)+1;last={id:upc,before:{...it}};
+    save({...it,qty:n,updated:Date.now()});
+    return{kind:'ok',changed:true,title:'+1 '+it.name,sub:`Now ${n} on hand · UPC ${upc}`};
+  }
+  if(!it)return{kind:'warn',title:'Not in your inventory',sub:'UPC '+upc+' hasn’t been added yet.'};
+  const n=Math.max(0,(+it.qty||0)-1);last={id:upc,before:{...it}};
+  save({...it,qty:n,updated:Date.now()});
+  return{kind:n?'ok':'warn',changed:true,title:'−1 '+it.name,sub:`Now ${n} on hand${n?'':' (sold out)'} · UPC ${upc}`};
+}
+function handleCode(raw){
+  const r=apply(raw);
+  if(r.kind==='new'){openEdit(null,r.upc);show('ok','New UPC '+r.upc,checkOK(r.upc)?'Fill in the details to add it.':'Check digit doesn’t match. Double-check the number before saving.');return}
+  show(r.kind,r.title,r.sub,!!r.changed);
+}
+function show(kind,title,sub,undo){
+  const r=$('#result');r.className='result on'+(kind==='warn'?' warn':'');
+  r.innerHTML=`<div><b>${esc(title)}</b><span>${esc(sub)}</span></div>${undo?'<button class="btn" id="undo">Undo</button>':''}`;
+}
+function undo(){
+  if(!last)return false;
+  if(last.before)save(last.before);else remove(last.id);
+  last=null;return true;
+}
+$('#result').addEventListener('click',e=>{if(e.target.id==='undo'&&undo())show('ok','Undone','Back to how it was.')});
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('.mode button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m));
+  $('#shoot').classList.toggle('remove',m==='remove');
+  $('#shootT').textContent=m==='add'?'Start scanning':'Start removing';
+  $('#shootS').textContent=m==='add'?'Point the camera at barcodes. Each one adds 1.':'Each barcode you scan takes 1 off your count.';
+  $('#smode').textContent=m==='add'?'Adding +1':'Removing −1';
+  $('#smode').classList.toggle('remove',m==='remove');
+}
+document.querySelectorAll('.mode button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
+$('#upcGo').addEventListener('click',()=>{const v=$('#upcIn').value;if(!v.trim()||!loaded)return;handleCode(v);$('#upcIn').value=''});
+$('#upcIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#upcGo').click()}});
+
+/* ---------- barcode decoding ---------- */
+let zr=null,hints=null;
+function zx(){
+  if(zr||!window.ZXing)return zr;
+  const Z=window.ZXing;hints=new Map();
+  hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8]);
+  hints.set(Z.DecodeHintType.TRY_HARDER,true);
+  zr=new Z.MultiFormatReader();zr.setHints(hints);return zr;
+}
+const cv=$('#cv'),cx=cv.getContext('2d',{willReadFrequently:true});
+function decodeCanvas(){
+  const R=zx();if(!R)return null;const Z=window.ZXing;
+  try{const res=R.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv))),hints);return res?res.getText():null}
+  catch(e){return null}finally{R.reset&&R.reset()}
+}
+const detector=('BarcodeDetector' in window)?(()=>{try{return new BarcodeDetector({formats:['upc_a','upc_e','ean_13','ean_8']})}catch(e){return null}})():null;
+async function decodeDrawn(){
+  if(detector){try{const r=await detector.detect(cv);if(r&&r[0])return r[0].rawValue}catch(e){}}
+  return decodeCanvas();
+}
+async function loadImg(f){
+  if(window.createImageBitmap){try{return await createImageBitmap(f)}catch(e){}}
+  return await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(f)});
+}
+async function decodeImage(f){
+  const img=await loadImg(f),W=img.width,H=img.height;
+  for(const max of [1400,900,2000])for(const rot of [0,90]){
+    const s=Math.min(1,max/Math.max(W,H)),w=Math.round(W*s),h=Math.round(H*s);
+    if(rot){cv.width=h;cv.height=w;cx.save();cx.translate(h,0);cx.rotate(Math.PI/2);cx.drawImage(img,0,0,w,h);cx.restore()}
+    else{cv.width=w;cv.height=h;cx.drawImage(img,0,0,w,h)}
+    const c=await decodeDrawn();if(c)return c;
+    await new Promise(r=>setTimeout(r,0));
+  }
+  return null;
+}
+$('#photo').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!loaded)return;
+  show('ok','Reading barcode…','One moment');
+  let c=null;try{c=await decodeImage(f)}catch(err){}
+  if(c)handleCode(c);else show('warn','Couldn’t read that barcode','Try again closer, in good light, with the barcode flat. Or type the number printed under it.');
+});
+
+/* ---------- live scanner ---------- */
+let stream=null,scanning=false,busy=false,timer=null,recent={code:'',t:0},count=0;
+const vid=$('#vid');
+async function openScanner(){
+  if(!loaded)return;
+  unlockAudio();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){show('warn','Live camera not available here','Use “Take photo” or type the UPC. (Live scanning needs the app opened from an https address.)');return}
+  $('#scanner').hidden=false;document.body.classList.add('noscroll');
+  $('#smsg').textContent='Line the barcode up in the box';$('#ssub').textContent='Hold steady about 4–6 inches away';
+  $('#sundo').disabled=true;count=0;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+  }catch(e){
+    closeScanner();
+    show('warn','Camera blocked',e&&e.name==='NotAllowedError'?'Allow camera access: Settings › Apps › Safari › Camera (or tap “aA” in Safari’s address bar › Website Settings). You can still use “Take photo”.':'Use “Take photo” or type the UPC instead.');
+    return;
+  }
+  vid.srcObject=stream;try{await vid.play()}catch(e){}
+  const track=stream.getVideoTracks()[0],caps=track.getCapabilities?track.getCapabilities():{};
+  $('#torch').hidden=!caps.torch;$('#torch').dataset.on='';
+  try{if(caps.focusMode&&caps.focusMode.includes('continuous'))await track.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+  scanning=true;tick();
+}
+function closeScanner(){
+  scanning=false;clearTimeout(timer);
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  vid.srcObject=null;$('#scanner').hidden=true;document.body.classList.remove('noscroll');
+}
+async function tick(){
+  if(!scanning)return;
+  if(!busy&&vid.readyState>=2&&vid.videoWidth){
+    busy=true;
+    // crop the area under the on-screen box (object-fit:cover maths)
+    const vw=vid.videoWidth,vh=vid.videoHeight,ew=vid.clientWidth,eh=vid.clientHeight;
+    const sc=Math.max(ew/vw,eh/vh),ox=(vw*sc-ew)/2,oy=(vh*sc-eh)/2;
+    const fr=$('#frame').getBoundingClientRect(),vr=vid.getBoundingClientRect();
+    let sx=(fr.left-vr.left+ox)/sc,sy=(fr.top-vr.top+oy)/sc,sw=fr.width/sc,sh=fr.height/sc;
+    // full camera width (forgiving if the barcode runs past the box), band a bit taller than the box
+    sx=0;sw=vw;sy=Math.max(0,sy-sh*.2);sh=Math.min(vh-sy,sh*1.4);
+    const k=Math.min(1,1280/sw);cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);
+    cx.drawImage(vid,sx,sy,sw,sh,0,0,cv.width,cv.height);
+    const code=await decodeDrawn();
+    busy=false;
+    if(code)onLive(code);
+  }
+  timer=setTimeout(tick,90);
+}
+function flash(c){const f=$('#frame');f.classList.remove('hit','miss');void f.offsetWidth;f.classList.add(c);setTimeout(()=>f.classList.remove(c),500)}
+function onLive(code){
+  const upc=norm(code),now=Date.now();
+  if(upc===recent.code&&now-recent.t<2200){recent.t=now;return}
+  recent={code:upc,t:now};
+  const r=apply(upc);
+  if(r.kind==='new'){
+    beep(true);flash('hit');closeScanner();reopenScanner=true;
+    openEdit(null,r.upc);show('ok','New UPC '+r.upc,'Fill in the details to add it. The scanner reopens after you save.');
+    return;
+  }
+  const ok=!!r.changed;beep(ok);flash(ok?'hit':'miss');
+  if(ok){count++;$('#sundo').disabled=false}
+  $('#smsg').textContent=r.title;
+  $('#ssub').textContent=r.sub+(count>1?` · ${count} scans this session`:'');
+  show(r.kind,r.title,r.sub,ok);
+}
+$('#shoot').addEventListener('click',openScanner);
+$('#sdone').addEventListener('click',closeScanner);
+$('#sflip').addEventListener('click',()=>{setMode(mode==='add'?'remove':'add');recent={code:'',t:0}});
+$('#sundo').addEventListener('click',()=>{if(undo()){count=Math.max(0,count-1);$('#smsg').textContent='Undone';$('#ssub').textContent='Back to how it was.';$('#sundo').disabled=true;recent={code:'',t:0}}});
+$('#torch').addEventListener('click',async()=>{const b=$('#torch'),on=!b.dataset.on;try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:on}]});b.dataset.on=on?'1':'';b.textContent=on?'Light off':'Light'}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&scanning)closeScanner()});
+
+/* ---------- edit dialog ---------- */
+const dlg=$('#dlg');
+function openEdit(id,upc){
+  const it=id?items.get(id):null;editing=id;
+  $('#dlgT').textContent=it?'Edit item':'New item';
+  $('#fUpc').value=it?(it.upc||''):(upc||'');$('#fUpc').readOnly=!!it;
+  $('#fName').value=it?it.name:'';
+  $('#fSet').value=it?(it.set||''):'';
+  $('#fType').value=it?(it.type||'Other'):'Booster pack';
+  $('#fQty').value=it?(+it.qty||0):1;
+  $('#fCost').value=it&&has(it.cost)?it.cost:'';
+  $('#fVal').value=it&&has(it.value)?it.value:'';
+  $('#fNotes').value=it?(it.notes||''):'';
+  $('#del').hidden=!it;$('#del').textContent='Delete';$('#del').dataset.armed='';
+  if(!dlg.open)dlg.showModal();
+  setTimeout(()=>{(it?$('#fQty'):$('#fName')).focus()},60);
+}
+function closeEdit(saved){
+  dlg.close();
+  if(reopenScanner){reopenScanner=false;if(saved)openScanner()}
+}
+$('#cancel').addEventListener('click',()=>closeEdit(false));
+dlg.addEventListener('cancel',()=>{reopenScanner=false});
+$('#frm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('#fName').value.trim();if(!name){$('#fName').focus();return}
+  const upc=norm($('#fUpc').value),old=editing?items.get(editing):null;
+  if(!editing&&upc&&items.has(upc)){
+    const ex=items.get(upc);last={id:upc,before:{...ex}};
+    save({...ex,qty:(+ex.qty||0)+Math.max(0,parseInt($('#fQty').value)||0),updated:Date.now()});
+    closeEdit(true);show('ok','Added to '+ex.name,'That UPC was already in your stock, so the quantity was added.',true);return;
+  }
+  const id=editing||upc||('n'+Date.now().toString(36));
+  const it={id,upc,name,set:$('#fSet').value.trim(),type:$('#fType').value,qty:Math.max(0,parseInt($('#fQty').value)||0),
+    cost:$('#fCost').value===''?'':num($('#fCost').value),value:$('#fVal').value===''?'':num($('#fVal').value),
+    notes:$('#fNotes').value.trim(),added:old?old.added||Date.now():Date.now(),updated:Date.now()};
+  last={id,before:old?{...old}:null};
+  save(it);closeEdit(true);
+  show('ok',(old?'Updated ':'Added ')+name,`${it.qty} on hand${upc?' · UPC '+upc:''}`,true);
+});
+$('#del').addEventListener('click',()=>{
+  const b=$('#del');
+  if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap again to delete';return}
+  const it=items.get(editing);if(!it)return;
+  last={id:editing,before:{...it}};remove(editing);closeEdit(false);
+  show('warn','Deleted '+it.name,'Removed from your inventory.',true);
+});
+$('#addManual').addEventListener('click',()=>openEdit(null,''));
+
+/* ---------- list ---------- */
+function render(){
+  const all=[...items.values()];
+  let units=0,paid=0,val=0,valBasis=0;
+  for(const it of all){const n=+it.qty||0;units+=n;if(has(it.cost))paid+=n*num(it.cost);if(has(it.value)){val+=n*num(it.value);valBasis+=n*(has(it.cost)?num(it.cost):0)}}
+  $('#sUnits').textContent=units.toLocaleString();
+  $('#sProducts').textContent=all.length.toLocaleString();
+  $('#sPaid').textContent=money(paid);
+  $('#sValue').textContent=money(val);
+  const g=val-valBasis;
+  $('#sGain').textContent=val?(g>=0?'▲ ':'▼ ')+money(Math.abs(g))+' vs paid':'';
+  if(!loaded)return;
+  const term=$('#q').value.trim().toLowerCase(),kind=$('#fKind').value,so=$('#sort').value;
+  const rows=all.filter(it=>(!kind||it.type===kind)&&(!term||[it.name,it.set,it.upc,it.notes,it.type].join(' ').toLowerCase().includes(term)));
+  const by={recent:(a,b)=>(b.updated||0)-(a.updated||0),name:(a,b)=>String(a.name).localeCompare(b.name),qty:(a,b)=>(+b.qty||0)-(+a.qty||0),
+    value:(a,b)=>(+b.qty||0)*num(b.value)-(+a.qty||0)*num(a.value),set:(a,b)=>String(a.set||'~').localeCompare(b.set||'~')||String(a.name).localeCompare(b.name)};
+  rows.sort(by[so]);
+  $('#items').innerHTML=rows.map(it=>{
+    const n=+it.qty||0,v=has(it.value)?num(it.value):null,c=has(it.cost)?num(it.cost):null;
+    const vt=v!=null?`${money(v)} each · ${money(v*n)} total`:c!=null?`Paid ${money(c)} each`:'';
+    return `<li class="it" data-id="${esc(it.id)}"><button class="main" data-act="edit"><span class="nm">${esc(it.name)}</span><span class="meta"><span class="tag">${esc(it.type||'Other')}</span>${esc(it.set||'')}${it.set&&it.upc?' · ':''}${it.upc?'UPC '+esc(it.upc):''}</span>${vt?`<span class="val">${esc(vt)}</span>`:''}</button><div class="qty"><button data-act="dec" aria-label="Remove one ${esc(it.name)}">−</button><b class="${n?'':'zero'}">${n}</b><button data-act="inc" aria-label="Add one ${esc(it.name)}">+</button></div></li>`;
+  }).join('');
+  const em=$('#empty');
+  if(!all.length){em.hidden=false;em.innerHTML='<b>No items yet</b>Tap “Start scanning” and point the camera at your first barcode.'}
+  else if(!rows.length){em.hidden=false;em.innerHTML='<b>No matches</b>Try another search or type.'}
+  else em.hidden=true;
+}
+$('#items').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const id=b.closest('li').dataset.id,it=items.get(id);if(!it)return;
+  if(b.dataset.act==='edit'){openEdit(id);return}
+  const n=Math.max(0,(+it.qty||0)+(b.dataset.act==='inc'?1:-1));
+  if(n===(+it.qty||0))return;
+  last={id,before:{...it}};save({...it,qty:n,updated:Date.now()});
+});
+['#q','#fKind','#sort'].forEach(s=>$(s).addEventListener('input',render));
+
+/* ---------- backup / CSV ---------- */
+const COLS=['upc','name','set','type','qty','cost','value','notes'];
+function toCSV(){
+  const cell=v=>{v=String(v??'');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=[...items.values()].sort((a,b)=>String(a.name).localeCompare(b.name));
+  return [COLS.join(','),...rows.map(it=>COLS.map(k=>cell(it[k])).join(','))].join('\n');
+}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function showBackup(){
+  const el=$('#backup');
+  if(!items.size){el.textContent='';return}
+  if(!lastBackup){el.textContent='No backup exported yet.';el.className='backup due';return}
+  const days=Math.floor((Date.now()-lastBackup)/864e5);
+  el.textContent='Last backup: '+(days<1?'today':days===1?'yesterday':days+' days ago')+'.';
+  el.className='backup'+(days>14?' due':'');
+}
+function markBackup(){lastBackup=Date.now();store.set('lastBackup',lastBackup).catch(()=>{});showBackup()}
+$('#exp').addEventListener('click',async()=>{
+  if(!items.size){show('warn','Nothing to export yet','Add some items first.');return}
+  const name=`pokemon-inventory-${today()}.csv`,file=new File([toCSV()],name,{type:'text/csv'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:'Pokémon inventory backup'});markBackup();show('ok','Backup shared','Saved wherever you sent it (Files, iCloud Drive, email…).');return}
+    catch(e){if(e&&e.name==='AbortError')return}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);markBackup();show('ok','Backup downloaded',name);
+});
+$('#copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(toCSV());markBackup();show('ok','Copied','Your inventory is on the clipboard as CSV. Paste it into Notes, Sheets or an email.')}
+  catch(e){show('warn','Couldn’t copy','Use “Back up / export CSV” instead.')}
+});
+function parseCSV(t){const rows=[];let r=[],f='',qt=false;t=t.replace(/^﻿/,'');for(let i=0;i<t.length;i++){const c=t[i];if(qt){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else qt=false}else f+=c}else if(c==='"')qt=true;else if(c===','||c==='\t'){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(y=>y.trim()))}
+const impDlg=$('#impDlg');
+$('#imp').addEventListener('click',()=>{if(!loaded)return;$('#impTxt').value='';impDlg.showModal()});
+$('#impCancel').addEventListener('click',()=>impDlg.close());
+$('#impFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)$('#impTxt').value=await f.text()});
+$('#impFrm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const rows=parseCSV($('#impTxt').value);
+  if(rows.length<2){impDlg.close();show('warn','Nothing to import','Include a header row and at least one item.');return}
+  const head=rows[0].map(h=>h.trim().toLowerCase().replace(/^quantity$/,'qty').replace(/^(price|paid)$/,'cost').replace(/^(kind|category)$/,'type'));
+  let n=0;
+  rows.slice(1).forEach((r,i)=>{
+    const o={};head.forEach((h,j)=>{if(COLS.includes(h))o[h]=(r[j]||'').trim()});
+    if(!o.name&&!o.upc)return;
+    const upc=norm(o.upc),id=upc||('n'+Date.now().toString(36)+i),old=items.get(id)||{};
+    save({...old,id,upc,name:o.name||old.name||'Unnamed item',set:o.set??old.set??'',type:TYPES.includes(o.type)?o.type:(old.type||'Other'),
+      qty:has(o.qty)?Math.max(0,parseInt(o.qty)||0):(+old.qty||0),
+      cost:has(o.cost)?num(o.cost.replace(/[$,]/g,'')):(old.cost??''),value:has(o.value)?num(o.value.replace(/[$,]/g,'')):(old.value??''),
+      notes:o.notes??old.notes??'',added:old.added||Date.now(),updated:Date.now()});
+    n++;
+  });
+  impDlg.close();show('ok',`Imported ${n} item${n===1?'':'s'}`,'Rows with a matching UPC were updated.');showBackup();
+});
+
+/* ---------- offline support ---------- */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+render();
+}
+</script>
+</body>
+</html>
